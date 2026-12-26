@@ -1,3 +1,38 @@
+**English** &nbsp; / &nbsp; [Español](README.es.md)
+
+<h1 align="center">Windows remote access with FortiClient</h1>
+
+<p align="center"><a href="https://youtu.be/2H8e8zFij4A">Watch the lab</a> &nbsp; · &nbsp; <a href="docs/MichaelRobles_20250845_VPN-Fortigate-Client-To-Site-Documentacion-Tecnica-Profesional_P3.pdf">Technical report (ES)</a> &nbsp; · &nbsp; <a href="./scripts/">Configuration files</a></p>
+
+Compare Windows before and after connecting FortiClient. Trace the assigned address through the FortiGate policy to the internal host.
+
+![Original topology · Windows remote access with FortiClient](images/01_topologia_gns3.png)
+
+## Read the evidence
+
+| Sequence | Capture | Source |
+|---|---|---|
+| 1 | [Access policy](images/04_fortigate_firewall_policies.png) | Image 04 |
+| 2 | [Before connection](images/07_forticlient_antes_de_conectar.png) | Image 07 |
+| 3 | [Connected client](images/08_forticlient_conectado.png) | Image 08 |
+| 4 | [Windows address](images/10_ipconfig_windows.png) | Image 10 |
+| 5 | [Path to PC-B](images/11_tracert_windows_a_pc_b.png) | Image 11 |
+| 6 | [Return test](images/13_ping_pc_b_a_cliente_vpn.png) | Image 13 |
+
+An assigned address only confirms part of the connection. Check the selected route on Windows and the return path from the private LAN.
+
+[All captures](./images/) · [Verification sheet](docs/check.md)
+
+The screenshots come from the original lab. Reproduce only inside an isolated network with your own addresses and credentials.
+
+---
+
+[MIT](LICENSE) for original contributions by Michael Robles. Third-party code, brands and assets retain their own terms.
+
+<a id="original"></a>
+<details>
+<summary>Original documentation / Documento original</summary>
+
 # VPN IPSec IKEv2 Client-To-Site con FortiGate y FortiClient
 
 ![Platform](https://img.shields.io/badge/Platform-FortiGate%20%7C%20FortiClient-blue)
@@ -489,3 +524,6 @@ La VPN IPSec IKEv2 Client-To-Site fue configurada correctamente. El Windows Serv
 
 Las evidencias muestran que el túnel `C2S_IKE` aparece activo en el FortiGate, que FortiClient muestra estado conectado, que el cliente puede hacer ping y traceroute hacia PC-B, y que PC-B también puede comunicarse con el cliente VPN. Esto confirma el funcionamiento correcto de la VPN Client-To-Site.
 
+
+
+</details>
