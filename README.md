@@ -1,137 +1,38 @@
-**English** &nbsp; / &nbsp; [Español](README.es.md)
+<p align="right"><a href="README.es.md">Español</a></p>
 
 <h1 align="center">Windows remote access with FortiClient</h1>
 
-<p align="center"><a href="https://youtu.be/2H8e8zFij4A">Watch the lab</a> &nbsp; · &nbsp; <a href="docs/MichaelRobles_20250845_VPN-Fortigate-Client-To-Site-Documentacion-Tecnica-Profesional_P3.pdf">Technical report (ES)</a> &nbsp; · &nbsp; <a href="./scripts/">Configuration files</a></p>
+[Video](https://youtu.be/2H8e8zFij4A) · [Technical report (PDF)](docs/technical-report.en.pdf) · [Device configurations](scripts/)
 
-Compare Windows before and after connecting FortiClient. Trace the assigned address through the FortiGate policy to the internal host.
+> The screenshots come from the original lab. Identifying details have been masked in this edition.
 
-![Original topology · Windows remote access with FortiClient](images/01_topologia_gns3.png)
+FortiClient on Windows Server connects to FortiGate through `port1`. The client receives `10.25.84.10` from the VPN pool and reaches PC-B on the internal LAN through `port3`.
 
-## Read the evidence
-
-| Sequence | Capture | Source |
-|---|---|---|
-| 1 | [Access policy](images/04_fortigate_firewall_policies.png) | Image 04 |
-| 2 | [Before connection](images/07_forticlient_antes_de_conectar.png) | Image 07 |
-| 3 | [Connected client](images/08_forticlient_conectado.png) | Image 08 |
-| 4 | [Windows address](images/10_ipconfig_windows.png) | Image 10 |
-| 5 | [Path to PC-B](images/11_tracert_windows_a_pc_b.png) | Image 11 |
-| 6 | [Return test](images/13_ping_pc_b_a_cliente_vpn.png) | Image 13 |
-
-An assigned address only confirms part of the connection. Check the selected route on Windows and the return path from the private LAN.
-
-[All captures](./images/) · [Verification sheet](docs/check.md)
-
-The screenshots come from the original lab. Reproduce only inside an isolated network with your own addresses and credentials.
-
----
-
-[MIT](LICENSE) for original contributions by Michael Robles. Third-party code, brands and assets retain their own terms.
-
-<a id="original"></a>
-<details>
-<summary>Original documentation / Documento original</summary>
-
-# VPN IPSec IKEv2 Client-To-Site con FortiGate y FortiClient
-
-![Platform](https://img.shields.io/badge/Platform-FortiGate%20%7C%20FortiClient-blue)
-![Environment](https://img.shields.io/badge/Environment-GNS3%20%7C%20Windows%20Server-orange)
-![VPN](https://img.shields.io/badge/VPN-IPSec%20IKEv2-success)
-![Design](https://img.shields.io/badge/Design-Client--To--Site-informational)
-![Use](https://img.shields.io/badge/Use-Controlled%20Lab-yellow)
-![Topic](https://img.shields.io/badge/Topic-Network%20Security-purple)
-
----
-
-## Información del proyecto
-
-**Autor:** Michael David Robles Fermín  
-
-**Matrícula:** 2025-0845 / 20250845  
-
-**Asignatura:** Seguridad de Redes  
-
-**Repositorio:** https://github.com/iClexi/VPN-Fortigate-WindowsClient-To-Site  
-
-**Video demostrativo:**  
-https://youtu.be/2H8e8zFij4A?si=V2V2YgyBpe7cFVhp  
-
-**Documentación técnica profesional:**  
-[Ver documentación técnica profesional](docs/MichaelRobles_20250845_VPN-Fortigate-Client-To-Site-Documentacion-Tecnica-Profesional_P3.pdf)
-
-Se encuentra directamente en la siguiente ubicación:
-
-```text
-docs/MichaelRobles_20250845_VPN-Fortigate-Client-To-Site-Documentacion-Tecnica-Profesional_P3.pdf
-```
-
----
-
-## Vista general de la topología
-
-La práctica fue desarrollada en GNS3 usando una topología de VPN **Client-To-Site**. El diseño representa un cliente remoto Windows que se conecta mediante FortiClient hacia un FortiGate, para acceder a una red interna protegida.
+## GNS3 topology
 
 ```text
 ClientesWindows --- SW-A --- ISP --- FortiGate-1 --- SW-B --- PC-B
 ```
 
-![Topología general](images/01_topologia_gns3.png)
+![General topology](images/01_topologia_gns3.png)
 
-En esta topología, **ClientesWindows** representa el equipo remoto que ejecuta FortiClient. El router **ISP** simula la red intermedia entre el cliente y el FortiGate. El **FortiGate-1** recibe la VPN por la interfaz WAN `port1` y permite el acceso hacia la **LAN B** mediante la interfaz `port3`. La máquina **PC-B** representa el recurso interno que el cliente VPN debe alcanzar.
-
----
-
-## Descripción general
-
-Este repositorio contiene la documentación, evidencias y scripts de apoyo para una **VPN IPSec IKEv2 Client-To-Site** implementada con FortiGate y FortiClient.
-
-El objetivo principal es permitir que un cliente remoto Windows Server, ubicado fuera de la red interna, pueda conectarse al FortiGate mediante una VPN y acceder a la LAN B. El cliente no recibe una IP del mismo segmento de la LAN interna, sino una IP virtual del pool VPN. Esto es correcto porque la comunicación funciona como un túnel enrutado entre el pool de clientes y la red protegida.
-
-La comunicación validada ocurre entre:
-
-```text
-Cliente VPN: 10.25.84.10
-LAN B:       192.168.45.0/24
-PC-B:        192.168.45.10
-```
-
----
-
-## Objetivo del laboratorio
-
-El objetivo de este laboratorio es configurar y demostrar el funcionamiento de una VPN Client-To-Site basada en IPSec IKEv2.
-
-Para cumplir esto se implementó:
-
-- Una topología en GNS3 con cliente remoto, ISP, FortiGate y LAN interna.
-- Interfaces WAN, LAN y administración en el FortiGate.
-- Rutas estáticas para permitir retorno hacia la red del cliente remoto.
-- Objetos de direcciones para la LAN interna y el pool VPN.
-- Un túnel IPSec IKEv2 de tipo dialup FortiClient.
-- Políticas de firewall en ambos sentidos entre la VPN y la LAN B.
-- Configuración de FortiClient con IKEv2, Mode Config y clave precompartida.
-- Pruebas de conectividad mediante `ping`, `ipconfig`, `tracert` y `trace`.
-
----
-
-## Conceptos utilizados
+## Concepts used
 
 ### VPN
 
-Una VPN, o red privada virtual, permite que un equipo o red se comunique de forma segura a través de una red intermedia. En este laboratorio, la VPN protege la comunicación entre el cliente Windows y la LAN interna ubicada detrás del FortiGate.
+A VPN, or virtual private network, allows a device or network to communicate securely over an intermediate network. In this lab, the VPN protects the communication between the Windows client and the internal LAN located behind the FortiGate.
 
 ### VPN Client-To-Site
 
-Una VPN Client-To-Site conecta un cliente individual hacia una red privada. A diferencia de una VPN Site-to-Site, aquí no se conectan dos routers o dos sedes completas, sino un equipo remoto que necesita entrar a una red interna.
+A Client-To-Site VPN connects an individual client to a private network. Unlike a Site-to-Site VPN, here two routers or two complete sites are not connected, but rather a remote device that needs to access an internal network.
 
-En este laboratorio, el cliente remoto es:
+Remote client
 
 ```text
-Windows Server con FortiClient
+Windows Server with FortiClient
 ```
 
-Y la red protegida es:
+And the protected network is:
 
 ```text
 LAN B: 192.168.45.0/24
@@ -139,95 +40,61 @@ LAN B: 192.168.45.0/24
 
 ### IPSec
 
-IPSec protege el tráfico IP mediante cifrado, autenticación e integridad. En este laboratorio, IPSec se encarga de proteger el tráfico que viaja entre el cliente VPN y el FortiGate.
+IPSec protects IP traffic through encryption, authentication and integrity. In this lab, IPSec is responsible for protecting the traffic that travels between the VPN client and the FortiGate.
 
 ### IKEv2
 
-IKEv2 es el protocolo que negocia la seguridad del túnel. Define cómo se autentican los extremos, qué algoritmos se usan y cómo se crean las asociaciones de seguridad.
+IKEv2 is the protocol that negotiates the security of the tunnel. It defines how the endpoints authenticate, what algorithms are used and how security associations are created.
 
 ### Mode Config
 
-Mode Config permite que el FortiGate asigne automáticamente una IP virtual al cliente VPN. Por eso el Windows Server recibe la dirección `10.25.84.10` al conectarse.
+Mode Config allows the FortiGate to automatically assign a virtual IP address to the VPN client. That is why the Windows Server receives the address `10.25.84.10` when connecting.
 
-### Pool VPN separado de la LAN
+### Separate VPN pool from the LAN
 
-El cliente VPN no tiene que usar una IP del mismo rango de PC-B. En este diseño, el cliente recibe una IP del pool `10.25.84.10-10.25.84.100`, mientras que PC-B está en `192.168.45.0/24`. El FortiGate enruta el tráfico entre ambos segmentos.
+The VPN client does not have to use an IP from the same range of PC-B. In this design, the client receives an IP from the pool `10.25.84.10-10.25.84.100`, while PC-B is in `192.168.45.0/24`. The FortiGate routes the traffic between both segments.
 
----
+## IP addressing
 
-## Direccionamiento IP
-
-| Dispositivo | Interfaz / Adaptador | Dirección IP | Función |
+| Device | Interface / Adapter | IP address | Function |
 |---|---|---:|---|
-| Windows Server | NIC de laboratorio | 20.25.45.10/24 | Cliente remoto antes de levantar la VPN |
-| Windows Server | Adaptador FortiClient | 10.25.84.10/32 | IP virtual asignada por el FortiGate |
-| ISP | Gi0/0 | 20.25.45.1/24 | Gateway de la LAN A / lado cliente |
-| ISP | Gi0/1 | 20.25.8.45/30 | Enlace hacia FortiGate |
-| FortiGate | port1 / WAN_HACIA_ISP | 20.25.8.46/30 | WAN que recibe la VPN |
-| FortiGate | port2 / GUI | 192.168.68.250/22 | Administración / salida auxiliar |
-| FortiGate | port3 / LAN_B_INTERNA | 192.168.45.1/24 | Gateway de la LAN B |
-| PC-B | e0 | 192.168.45.10/24 | Equipo interno de la LAN B |
+| Windows Server | Lab NIC | 20.25.45.10/24 | Remote client before establishing the VPN |
+| Windows Server | FortiClient Adapter | 10.25.84.10/32 | Virtual IP assigned by the FortiGate |
+| ISP | Gi0/0 | 20.25.45.1/24 | LAN A gateway / client side |
+| ISP | Gi0/1 | 20.25.8.45/30 | Link to FortiGate |
+| FortiGate | port1 / WAN_HACIA_ISP | 20.25.8.46/30 | WAN that receives the VPN |
+| FortiGate | port2 / GUI | 192.168.68.250/22 | Administration / auxiliary output |
+| FortiGate | port3 / LAN_B_INTERNA | 192.168.45.1/24 | LAN B Gateway |
+| PC-B | e0 | 192.168.45.10/24 | Internal equipment of LAN B |
 
----
+## VPN Parameters
 
-## Parámetros de la VPN
-
-| Parámetro | Valor |
+| Parameter | Value |
 |---|---|
-| Tipo de VPN | IPSec Client-To-Site |
-| Cliente | FortiClient VPN |
-| Equipo cliente | Windows Server |
-| Gateway remoto | 20.25.8.46 |
-| Interfaz WAN FortiGate | WAN_HACIA_ISP (port1) |
-| Versión IKE | IKEv2 |
-| Asignación de IP | Mode Config |
-| Autenticación | Pre-Shared Key |
-| EAP / Usuario | Deshabilitado |
-| Pool VPN | 10.25.84.10 - 10.25.84.100 |
-| Red interna permitida | 192.168.45.0/24 |
+| Type of VPN | IPSec Client-To-Site |
+| Client | FortiClient VPN |
+| Client equipment | Windows Server |
+| Remote gateway | 20.25.8.46 |
+| FortiGate WAN Interface | WAN_HACIA_ISP (port1) |
+| IKE Version | IKEv2 |
+| IP Assignment | Mode Config |
+| Authentication | Pre-Shared Key |
+| EAP / User | Disabled |
+| VPN Pool | 10.25.84.10 - 10.25.84.100 |
+| Allowed Internal Network | 192.168.45.0/24 |
 | Phase 1 | DES / SHA1 / DH14 |
-| Phase 2 | DES / SHA1 / PFS desactivado |
-| NAT Traversal | Habilitado |
-| Políticas de firewall | C2S_TO_LANB y LANB_TO_C2S |
-| NAT en políticas | Deshabilitado |
+| Phase 2 | DES / SHA1 / PFS Disabled |
+| NAT Traversal | Enabled |
+| Firewall Policies | C2S_TO_LANB and LANB_TO_C2S |
+| NAT in policies | Disabled |
 
-> Nota: DES/SHA1 se mantuvo por compatibilidad del laboratorio. En un entorno productivo se recomienda usar algoritmos modernos como AES y SHA-256.
+> Note: DES/SHA1 was retained for laboratory compatibility. In a production environment, it is recommended to use modern algorithms such as AES and SHA-256.
 
----
+## Configuration
 
-## Estructura del repositorio
+### Configuration of SW-A
 
-```text
-VPN-Fortigate-WindowsClient-To-Site/
-├── README.md
-├── docs/
-│   └── MichaelRobles_20250845_VPN-Fortigate-Client-To-Site-Documentacion-Tecnica-Profesional_P3.pdf
-├── images/
-│   ├── 01_topologia_gns3.png
-│   ├── 02_fortigate_interfaces.png
-│   ├── 03_fortigate_static_routes.png
-│   ├── 04_fortigate_firewall_policies.png
-│   ├── 05_fortigate_addresses.png
-│   ├── 06_fortigate_vpn_tunnel.png
-│   ├── 07_forticlient_antes_de_conectar.png
-│   ├── 08_forticlient_conectado.png
-│   ├── 09_ping_windows_a_pc_b.png
-│   ├── 10_ipconfig_windows.png
-│   ├── 11_tracert_windows_a_pc_b.png
-│   ├── 12_tracert_windows_a_pc_b_repetida.png
-│   ├── 13_ping_pc_b_a_cliente_vpn.png
-│   └── 14_trace_pc_b_a_cliente_vpn.png
-```
-
----
-
-## Tutorial de configuración
-
-Esta sección explica cómo se configuró el laboratorio y qué función cumple cada parte.
-
-### 1. Configuración de SW-A
-
-SW-A conecta el cliente Windows con el ISP. Se configuró como switch de acceso para mantener el lado del cliente en una VLAN local.
+SW-A connects the Windows client to the ISP. It was configured as an access switch to keep the client side in a local VLAN.
 
 ```cisco
 hostname SW-A
@@ -237,24 +104,24 @@ vlan 10
  name LAN_A_CLIENTE_VPN
 
 interface gigabitEthernet0/1
- description Hacia Windows Server Cliente VPN
+ description To Windows Server Client VPN
  switchport mode access
  switchport access vlan 10
  spanning-tree portfast
  no shutdown
 
 interface gigabitEthernet0/0
- description Hacia ISP Gi0/0
+ description To ISP Gi0/0
  switchport mode access
  switchport access vlan 10
  no shutdown
 ```
 
-La interfaz `Gi0/1` conecta al Windows Server y la interfaz `Gi0/0` conecta al ISP.
+The `Gi0/1` interface connects to the Windows Server and the `Gi0/0` interface connects to the ISP.
 
-### 2. Configuración de SW-B
+### Configuration of SW-B
 
-SW-B conecta el FortiGate con PC-B. Se configuró la VLAN 20 para la LAN interna.
+SW-B connects the FortiGate to PC-B. VLAN 20 was configured for the internal LAN.
 
 ```cisco
 hostname SW-B
@@ -264,24 +131,24 @@ vlan 20
  name LAN_B_INTERNA
 
 interface gigabitEthernet0/0
- description Hacia FortiGate port3 LAN
+ description To FortiGate port3 LAN
  switchport mode access
  switchport access vlan 20
  no shutdown
 
 interface gigabitEthernet0/1
- description Hacia PC-B LAN interna
+ description To PC-B internal LAN
  switchport mode access
  switchport access vlan 20
  spanning-tree portfast
  no shutdown
 ```
 
-La interfaz `Gi0/0` conecta al FortiGate `port3` y la interfaz `Gi0/1` conecta a PC-B.
+The `Gi0/0` interface connects to FortiGate `port3` and the `Gi0/1` interface connects to PC-B.
 
-### 3. Configuración del ISP
+### Configuration of the ISP
 
-El ISP simula la red intermedia. No participa en la VPN; solamente enruta entre el cliente y la WAN del FortiGate.
+The ISP simulates the intermediate network. It does not participate in the VPN; it only routes between the client and the FortiGate WAN.
 
 ```cisco
 hostname ISP
@@ -289,177 +156,123 @@ no ip domain-lookup
 ip routing
 
 interface gigabitEthernet0/0
- description Hacia SW-A / Cliente VPN
+ description To SW-A / Client VPN
  ip address 20.25.45.1 255.255.255.0
  no shutdown
 
 interface gigabitEthernet0/1
- description Hacia FortiGate port1
+ description To FortiGate port1
  ip address 20.25.8.45 255.255.255.252
  no shutdown
 ```
 
-### 4. Configuración de interfaces en FortiGate
+### Interface Configuration on FortiGate
 
-En la GUI del FortiGate se validaron las interfaces principales:
+In the FortiGate GUI, the main interfaces were validated:
 
-- `WAN_HACIA_ISP (port1)` con IP `20.25.8.46/30`.
-- `LAN_B_INTERNA (port3)` con IP `192.168.45.1/24`.
-- `GUI (port2)` con IP `192.168.68.250/22` para administración.
+- `WAN_HACIA_ISP (port1)` with IP `20.25.8.46/30`.
+- `LAN_B_INTERNA (port3)` with IP `192.168.45.1/24`.
+- `GUI (port2)` with IP `192.168.68.250/22` for administration.
 
-![Interfaces FortiGate](images/02_fortigate_interfaces.png)
+![FortiGate Interfaces](images/02_fortigate_interfaces.png)
 
-### 5. Configuración de rutas estáticas
+### Static Route Configuration
 
-Se configuraron dos rutas principales:
+Two main routes were configured:
 
-- Ruta por defecto hacia `192.168.68.1` por `GUI (port2)`.
-- Ruta hacia `20.25.45.0/24` vía `20.25.8.45` por `WAN_HACIA_ISP (port1)`.
+- Default route to `192.168.68.1` via `GUI (port2)`.
+- Route to `20.25.45.0/24` via `20.25.8.45` by `WAN_HACIA_ISP (port1)`.
 
-![Rutas estáticas FortiGate](images/03_fortigate_static_routes.png)
+![FortiGate Static Routes](images/03_fortigate_static_routes.png)
 
-La ruta hacia `20.25.45.0/24` permite que el FortiGate responda al cliente Windows ubicado del lado del ISP.
+The route to `20.25.45.0/24` allows the FortiGate to respond to the Windows client located on the ISP side.
 
-### 6. Configuración de objetos de direcciones
+### Address Object Configuration
 
-Se crearon objetos para identificar las redes usadas por las políticas:
+Objects were created to identify the networks used by the policies:
 
-- `C2S_RANGE`: pool de clientes VPN `10.25.84.10-10.25.84.100`.
-- `LAN_B_INTERNA`: red interna `192.168.45.0/24`.
+- `C2S_RANGE`: VPN client pool `10.25.84.10-10.25.84.100`.
+- `LAN_B_INTERNA`: internal network `192.168.45.0/24`.
 
-![Address objects](images/05_fortigate_addresses.png)
+![Address Objects](images/05_fortigate_addresses.png)
 
-### 7. Configuración del túnel VPN
+### VPN Tunnel Configuration
 
-El túnel `C2S_IKE` aparece en `VPN > VPN Tunnels` dentro del grupo Dialup FortiClient. Está asociado a la interfaz `WAN_HACIA_ISP (port1)` y muestra una conexión dialup activa cuando el FortiClient se conecta.
+The `C2S_IKE` tunnel appears in `VPN > VPN Tunnels` within the Dialup FortiClient group. It is associated with the interface `WAN_HACIA_ISP (port1)` and shows an active dialup connection when the FortiClient connects.
 
 ![VPN Tunnel](images/06_fortigate_vpn_tunnel.png)
 
-### 8. Configuración de políticas de firewall
+### Firewall Policy Configuration
 
-Se configuraron dos políticas:
+Two policies were configured:
 
-| Política | Origen | Destino | Función |
+| Policy | Source | Destination | Function |
 |---|---|---|---|
-| C2S_TO_LANB | C2S_IKE / C2S_RANGE | port3 / LAN_B_INTERNA | Permite acceso del cliente VPN hacia LAN B |
-| LANB_TO_C2S | port3 / LAN_B_INTERNA | C2S_IKE / C2S_RANGE | Permite respuesta y pruebas desde LAN B hacia el cliente VPN |
+| C2S_TO_LANB | C2S_IKE / C2S_RANGE | port3 / LAN_B_INTERNA | Allows client VPN access to LAN B |
+| LANB_TO_C2S | port3 / LAN_B_INTERNA | C2S_IKE / C2S_RANGE | Allows response and testing from LAN B to the client VPN |
 
 ![Firewall policies](images/04_fortigate_firewall_policies.png)
 
-Ambas políticas tienen `ACCEPT`, servicio `ALL`, horario `always` y NAT deshabilitado.
+Both policies have `ACCEPT`, service `ALL`, schedule `always` and NAT disabled.
 
-### 9. Configuración de FortiClient
+### FortiClient Configuration
 
-Antes de conectarse, FortiClient muestra la VPN `C2S_IKE` lista para iniciar la conexión.
+Before connecting, FortiClient displays the VPN `C2S_IKE` ready to initiate the connection.
 
-![FortiClient antes de conectarse](images/07_forticlient_antes_de_conectar.png)
+![FortiClient before connecting](images/07_forticlient_antes_de_conectar.png)
 
-Al conectarse, FortiClient muestra estado `VPN Connected` y asigna la IP `10.25.84.10` al cliente.
+When connecting, FortiClient displays status `VPN Connected` and assigns the IP `10.25.84.10` to the client.
 
-![FortiClient conectado](images/08_forticlient_conectado.png)
+![FortiClient connected](images/08_forticlient_conectado.png)
 
----
+## Packet flow
 
-## Funcionamiento técnico
+The general operation of the VPN is as follows:
 
-El funcionamiento general de la VPN es el siguiente:
+1. The Windows Server has initial connectivity to the FortiGate via the ISP.
+2. FortiClient initiates an IPSec IKEv2 VPN to `20.25.8.46`.
+3. The FortiGate receives the connection at `WAN_HACIA_ISP (port1)`.
+4. IKEv2 negotiates the Phase 1 and Phase 2 of the tunnel.
+5. Mode Config assigns the client the IP `10.25.84.10`.
+6. The policy `C2S_TO_LANB` allows the client VPN to access `192.168.45.0/24`.
+7. The policy `LANB_TO_C2S` allows reverse communication from PC-B to the client VPN.
+8. Traffic crosses protected by IPSec between FortiClient and FortiGate.
 
-1. El Windows Server tiene conectividad inicial hacia el FortiGate por medio del ISP.
-2. FortiClient inicia una VPN IPSec IKEv2 hacia `20.25.8.46`.
-3. El FortiGate recibe la conexión en `WAN_HACIA_ISP (port1)`.
-4. IKEv2 negocia la Phase 1 y Phase 2 del túnel.
-5. Mode Config asigna al cliente la IP `10.25.84.10`.
-6. La política `C2S_TO_LANB` permite que el cliente VPN acceda a `192.168.45.0/24`.
-7. La política `LANB_TO_C2S` permite comunicación en sentido inverso desde PC-B hacia el cliente VPN.
-8. El tráfico cruza protegido por IPSec entre FortiClient y FortiGate.
+## Connectivity tests
 
----
+### Ping from Windows to PC-B
 
-## Evidencias
+![Windows Ping to PC-B](images/09_ping_windows_a_pc_b.png)
 
-### Topología general
+The ping to `192.168.45.10` responds with 0% loss, validating access from the client VPN to LAN B.
 
-![Topología general](images/01_topologia_gns3.png)
+### IPConfig in Windows
 
-La topología muestra al cliente Windows en LAN A, el switch SW-A, el router ISP, el FortiGate, el switch SW-B y PC-B en LAN B. También incluye el nombre del estudiante, matrícula y el nombre del laboratorio.
+![Windows IPConfig](images/10_ipconfig_windows.png)
 
-### Interfaces de FortiGate
+The VPN IP `10.25.84.10`, the management IP `192.168.68.249`, and the lab IP `20.25.45.10` are observed.
 
-![Interfaces FortiGate](images/02_fortigate_interfaces.png)
+### Tracert from Windows to PC-B
 
-Se observan `port1`, `port2` y `port3`. La interfaz `port1` funciona como WAN hacia el ISP, `port3` funciona como LAN interna y `port2` se mantiene para administración.
+![Tracert Windows to PC-B](images/11_tracert_windows_a_pc_b.png)
 
-### Rutas estáticas
+The `tracert` to `192.168.45.10` shows the first hop to FortiGate `20.25.8.46` and then the final destination.
 
-![Static routes](images/03_fortigate_static_routes.png)
+### Ping from PC-B to the VPN client
 
-La ruta por defecto sale por `port2`, mientras que la ruta hacia `20.25.45.0/24` sale por `port1` hacia el ISP.
+![Ping PC-B to the VPN client](images/13_ping_pc_b_a_cliente_vpn.png)
 
-### Políticas de firewall
+PC-B is able to ping `10.25.84.10`, confirming reverse communication towards the VPN client.
 
-![Firewall policies](images/04_fortigate_firewall_policies.png)
+### Trace from PC-B to the VPN client
 
-La política `C2S_TO_LANB` permite el tráfico del cliente VPN hacia la LAN B. La política `LANB_TO_C2S` permite tráfico desde la LAN B hacia el cliente VPN.
+![Trace PC-B to the VPN client](images/14_trace_pc_b_a_cliente_vpn.png)
 
-### Objetos de direcciones
+The trace shows the first hop to FortiGate `192.168.45.1` and then arrival at `10.25.84.10`. The message `ICMP type:3, code:3, Destination port unreachable` is expected in UDP-based traceroute and confirms that the destination responded.
 
-![Address objects](images/05_fortigate_addresses.png)
+## Verification commands
 
-Se confirma el objeto `C2S_RANGE` con el rango `10.25.84.10-10.25.84.100` y el objeto `LAN_B_INTERNA` con la red `192.168.45.0/24`.
-
-### VPN Tunnel activo
-
-![VPN tunnel activo](images/06_fortigate_vpn_tunnel.png)
-
-El túnel `C2S_IKE` aparece activo con una conexión dialup, confirmando que FortiClient se conectó correctamente.
-
-### FortiClient antes de conectar
-
-![FortiClient antes](images/07_forticlient_antes_de_conectar.png)
-
-La conexión `C2S_IKE` está seleccionada y lista para iniciar.
-
-### FortiClient conectado
-
-![FortiClient conectado](images/08_forticlient_conectado.png)
-
-FortiClient muestra `VPN Connected` y asigna la IP `10.25.84.10` al cliente.
-
-### Ping desde Windows hacia PC-B
-
-![Ping Windows a PC-B](images/09_ping_windows_a_pc_b.png)
-
-El ping hacia `192.168.45.10` responde con 0% de pérdida, validando acceso desde el cliente VPN hacia la LAN B.
-
-### IPConfig en Windows
-
-![IPConfig Windows](images/10_ipconfig_windows.png)
-
-Se observa la IP VPN `10.25.84.10`, la IP de administración `192.168.68.249` y la IP del laboratorio `20.25.45.10`.
-
-### Tracert desde Windows hacia PC-B
-
-![Tracert Windows a PC-B](images/11_tracert_windows_a_pc_b.png)
-
-El `tracert` hacia `192.168.45.10` muestra como primer salto al FortiGate `20.25.8.46` y luego el destino final.
-
-### Ping desde PC-B hacia el cliente VPN
-
-![Ping PC-B al cliente VPN](images/13_ping_pc_b_a_cliente_vpn.png)
-
-PC-B logra hacer ping a `10.25.84.10`, confirmando comunicación en sentido inverso hacia el cliente VPN.
-
-### Trace desde PC-B hacia el cliente VPN
-
-![Trace PC-B al cliente VPN](images/14_trace_pc_b_a_cliente_vpn.png)
-
-El trace muestra como primer salto al FortiGate `192.168.45.1` y luego la llegada a `10.25.84.10`. El mensaje `ICMP type:3, code:3, Destination port unreachable` es esperado en traceroute basado en UDP y confirma que el destino respondió.
-
----
-
-## Comandos de verificación
-
-En Windows Server:
+On Windows Server:
 
 ```cmd
 ipconfig
@@ -467,14 +280,14 @@ ping 192.168.45.10
 tracert 192.168.45.10
 ```
 
-En PC-B:
+On PC-B
 
 ```text
 ping 10.25.84.10
 trace 10.25.84.10
 ```
 
-En FortiGate GUI:
+On FortiGate GUI:
 
 ```text
 Network > Interfaces
@@ -484,46 +297,10 @@ Policy & Objects > Addresses
 VPN > VPN Tunnels
 ```
 
----
+## Result
 
-## Resultado esperado
-
-El resultado esperado es que FortiClient muestre el estado:
-
-```text
-VPN Connected
-```
-
-También se debe observar la IP asignada:
-
-```text
-10.25.84.10
-```
-
-La conectividad debe comprobarse con respuestas exitosas desde Windows hacia PC-B y desde PC-B hacia el cliente VPN.
+FortiClient displayed `VPN Connected` for the client at `10.25.84.10`. The FortiGate tunnel `C2S_IKE` was active. The Windows host and PC-B both returned replies.
 
 ---
 
-## Documentación técnica profesional
-
-La documentación completa está disponible en el siguiente enlace interno del repositorio:
-
-[Ver documentación técnica profesional](docs/MichaelRobles_20250845_VPN-Fortigate-Client-To-Site-Documentacion-Tecnica-Profesional_P3.pdf)
-
-También se encuentra directamente en la siguiente ubicación:
-
-```text
-docs/MichaelRobles_20250845_VPN-Fortigate-Client-To-Site-Documentacion-Tecnica-Profesional_P3.pdf
-```
-
----
-
-## Conclusión
-
-La VPN IPSec IKEv2 Client-To-Site fue configurada correctamente. El Windows Server pudo conectarse al FortiGate mediante FortiClient, recibió la IP virtual `10.25.84.10` y logró comunicarse con la LAN B `192.168.45.0/24`.
-
-Las evidencias muestran que el túnel `C2S_IKE` aparece activo en el FortiGate, que FortiClient muestra estado conectado, que el cliente puede hacer ping y traceroute hacia PC-B, y que PC-B también puede comunicarse con el cliente VPN. Esto confirma el funcionamiento correcto de la VPN Client-To-Site.
-
-
-
-</details>
+Michael Robles · [MIT License](LICENSE)
