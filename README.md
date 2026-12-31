@@ -301,6 +301,10 @@ VPN > VPN Tunnels
 
 FortiClient displayed `VPN Connected` for the client at `10.25.84.10`. The FortiGate tunnel `C2S_IKE` was active. The Windows host and PC-B both returned replies.
 
+### Trace the path from Windows
+
+Record the virtual address shown in FortiClient and check which interface Windows selects for the PC-B network. If the tunnel is up but the host never replies, look for a FortiGate session sourced from that virtual address. If the request reached PC-B, check its return route to the client address pool.
+
 ---
 
 Michael Robles · [MIT License](LICENSE)

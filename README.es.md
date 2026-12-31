@@ -303,6 +303,10 @@ VPN > VPN Tunnels
 
 FortiClient mostró `VPN Connected` para el cliente con IP `10.25.84.10`. El túnel `C2S_IKE` del FortiGate estaba activo. Tanto el equipo Windows como PC-B respondieron a las pruebas.
 
+### Seguir el recorrido desde Windows
+
+Anota la dirección virtual que muestra FortiClient y comprueba qué interfaz elige Windows para la red de PC-B. Si el túnel está activo y no hay respuesta, usa la dirección virtual como origen al buscar la sesión en FortiGate. Si la solicitud llegó a PC-B, comprueba la ruta de regreso hacia el grupo de direcciones de clientes.
+
 ---
 
 Michael Robles · [Licencia MIT](docs/LICENSE.es.md)
