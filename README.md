@@ -1,12 +1,53 @@
 <p align="right"><a href="README.es.md">Español</a></p>
 
-<h1 align="center">Windows remote access with FortiClient</h1>
+<h1 align="center">Remote access IPsec VPN with IKEv2, FortiGate and FortiClient for Windows</h1>
 
 [Video](https://youtu.be/2H8e8zFij4A) · [Technical report (PDF)](docs/technical-report.en.pdf) · [Device configurations](scripts/)
 
 > The screenshots come from the original lab. Identifying details have been masked in this edition.
 
 FortiClient on Windows Server connects to FortiGate through `port1`. The client receives `10.25.84.10` from the VPN pool and reaches PC-B on the internal LAN through `port3`.
+
+## Contents
+
+1. [Overview](#overview)
+2. [Lab objective](#lab-objective)
+3. [GNS3 topology](#gns3-topology)
+4. [Repository structure](#repository-structure)
+5. [Concepts used](#concepts-used)
+6. [IP addressing](#ip-addressing)
+7. [VPN Parameters](#vpn-parameters)
+8. [Configuration](#configuration)
+9. [Packet flow](#packet-flow)
+10. [Connectivity tests](#connectivity-tests)
+11. [Verification commands](#verification-commands)
+12. [Expected result](#expected-result)
+13. [Result](#result)
+
+## Overview
+
+This repository contains the documentation, evidence and supporting scripts for an **IPsec IKEv2 client-to-site VPN** using FortiGate and FortiClient.
+
+The Windows Server client is outside the internal network. When the VPN connects, the client receives a virtual address from the remote access pool. FortiGate routes traffic between the pool and LAN B.
+
+```text
+VPN client: 10.25.84.10
+LAN B:      192.168.45.0/24
+PC-B:       192.168.45.10
+```
+
+## Lab objective
+
+The aim of this lab is to configure and demonstrate an IPsec IKEv2 client-to-site VPN.
+
+- A GNS3 topology with a remote client, ISP, FortiGate and internal LAN.
+- WAN, LAN and management interfaces on FortiGate.
+- Static routes for return traffic to the remote client network.
+- Address objects for the internal LAN and VPN pool.
+- A dial-up IPsec IKEv2 tunnel for FortiClient.
+- Firewall policies in both directions between the VPN and LAN B.
+- FortiClient configured with IKEv2, Mode Config and a pre-shared key.
+- Connectivity checks using `ping`, `ipconfig`, `tracert` and `trace`.
 
 ## GNS3 topology
 
@@ -15,6 +56,22 @@ ClientesWindows --- SW-A --- ISP --- FortiGate-1 --- SW-B --- PC-B
 ```
 
 ![General topology](images/01_topologia_gns3.png)
+
+In this topology, **ClientesWindows** is the remote machine running FortiClient. The **ISP** router simulates the transit network between the client and FortiGate. **FortiGate-1** accepts the VPN on WAN interface `port1` and provides access to **LAN B** through `port3`. **PC-B** is the internal resource that the VPN client needs to reach.
+
+## Repository structure
+
+| Folder | Lab material |
+| --- | --- |
+| [`scripts/`](scripts/) | Transit configurations for the ISP, SW-A and SW-B. The FortiGate and FortiClient settings are documented step by step in the screenshots. |
+| [`images/`](images/) | Topology and lab evidence. The guide includes 13 images alongside the steps they illustrate. |
+| `docs/` | Technical report linked at the top of the guide and a Spanish translation of the license. |
+
+### Files by device
+
+- **ISP** · [`ISP_config.txt`](scripts/ISP_config.txt)
+- **SW-A** · [`SW-A_config.txt`](scripts/SW-A_config.txt)
+- **SW-B** · [`SW-B_config.txt`](scripts/SW-B_config.txt)
 
 ## Concepts used
 
@@ -297,6 +354,20 @@ Policy & Objects > Addresses
 VPN > VPN Tunnels
 ```
 
+## Expected result
+
+FortiClient should display the connection status and the virtual address assigned to the session. The address below belongs to this lab session.
+
+```text
+VPN Connected
+```
+
+```text
+10.25.84.10
+```
+
+Verify successful replies from Windows to PC-B and from PC-B to the VPN client.
+
 ## Result
 
 FortiClient displayed `VPN Connected` for the client at `10.25.84.10`. The FortiGate tunnel `C2S_IKE` was active. The Windows host and PC-B both returned replies.
@@ -307,4 +378,4 @@ Record the virtual address shown in FortiClient and check which interface Window
 
 ---
 
-Michael Robles · [MIT License](LICENSE)
+iClexi · [MIT License](LICENSE)
